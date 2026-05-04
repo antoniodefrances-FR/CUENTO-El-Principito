@@ -1,0 +1,284 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.book { max-width: 680px; padding: 1rem 0; }
+.lang-bar { display: flex; gap: 8px; margin-bottom: 1.5rem; }
+.lang-btn { padding: 6px 16px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-secondary); color: var(--color-text-secondary); font-size: 13px; cursor: pointer; transition: all 0.2s; }
+.lang-btn.active { background: #EEEDFE; border-color: #534AB7; color: #3C3489; font-weight: 500; }
+.lang-btn:hover:not(.active) { background: var(--color-background-primary); }
+.scene-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.scene-title { font-size: 13px; color: var(--color-text-secondary); }
+.nav-btns { display: flex; gap: 8px; }
+.nav-btn { padding: 5px 14px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-primary); font-size: 13px; cursor: pointer; }
+.nav-btn:disabled { opacity: 0.35; cursor: default; }
+.nav-btn:hover:not(:disabled) { background: var(--color-background-secondary); }
+.story-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.5rem; margin-bottom: 1rem; }
+.scene-emoji { font-size: 48px; text-align: center; margin-bottom: 1rem; display: block; }
+.trilingual { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1rem; margin-bottom: 1rem; }
+.lang-block { padding: 12px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary); }
+.lang-block.es { background: #FAEEDA; border-color: #BA7517; }
+.lang-block.en { background: #E6F1FB; border-color: #378ADD; }
+.lang-block.fr { background: #EEEDFE; border-color: #534AB7; }
+.lang-label { font-size: 11px; font-weight: 500; margin-bottom: 6px; }
+.lang-block.es .lang-label { color: #633806; }
+.lang-block.en .lang-label { color: #0C447C; }
+.lang-block.fr .lang-label { color: #3C3489; }
+.lang-text { font-size: 14px; line-height: 1.6; color: var(--color-text-primary); }
+.highlighted { display: none; background: var(--color-background-primary); border-left: 3px solid #7F77DD; padding: 10px 14px; border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0; margin-bottom: 1rem; font-size: 13px; color: var(--color-text-secondary); line-height: 1.6; }
+.word-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.75rem; }
+.word-pill { padding: 4px 10px; border-radius: 20px; font-size: 12px; cursor: pointer; border: 0.5px solid; transition: all 0.15s; }
+.word-pill.es { background: #FAEEDA; border-color: #EF9F27; color: #633806; }
+.word-pill.en { background: #E6F1FB; border-color: #185FA5; color: #0C447C; }
+.word-pill.fr { background: #EEEDFE; border-color: #7F77DD; color: #3C3489; }
+.word-pill:hover { transform: scale(1.05); }
+.word-pill.active { font-weight: 500; transform: scale(1.08); }
+.dots { display: flex; gap: 6px; justify-content: center; margin-top: 0.5rem; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--color-border-secondary); transition: background 0.2s; }
+.dot.active { background: #7F77DD; }
+.quiz-area { margin-top: 1rem; padding: 12px; border-radius: var(--border-radius-md); background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); }
+.quiz-q { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 8px; }
+.quiz-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.quiz-opt { padding: 5px 12px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); font-size: 13px; cursor: pointer; color: var(--color-text-primary); }
+.quiz-opt:hover { background: var(--color-background-secondary); }
+.quiz-opt.correct { background: #EAF3DE; border-color: #639922; color: #27500A; }
+.quiz-opt.wrong { background: #FCEBEB; border-color: #E24B4A; color: #501313; }
+.quiz-feedback { font-size: 13px; margin-top: 8px; color: var(--color-text-secondary); min-height: 20px; }
+</style>
+<h2 class="sr-only">El Principito / The Little Prince / Le Petit Prince — cuento interactivo trilingüe</h2>
+<div class="book">
+  <div class="lang-bar">
+    <span style="font-size:13px;color:var(--color-text-secondary);align-self:center;">Modo / Mode:</span>
+    <button class="lang-btn active" onclick="setMode('all')">3 idiomas</button>
+    <button class="lang-btn" onclick="setMode('es')">Solo Español</button>
+    <button class="lang-btn" onclick="setMode('en')">English only</button>
+    <button class="lang-btn" onclick="setMode('fr')">Français seulement</button>
+  </div>
+
+  <div class="scene-nav">
+    <div class="scene-title" id="sceneLabel">Escena 1 de 5</div>
+    <div class="nav-btns">
+      <button class="nav-btn" id="prevBtn" onclick="changeScene(-1)" disabled>← Anterior</button>
+      <button class="nav-btn" id="nextBtn" onclick="changeScene(1)">Siguiente →</button>
+    </div>
+  </div>
+
+  <div class="story-card">
+    <span class="scene-emoji" id="sceneEmoji">✏️</span>
+    <div class="trilingual" id="triBlock">
+      <div class="lang-block es"><div class="lang-label">Español</div><div class="lang-text" id="text-es"></div></div>
+      <div class="lang-block en"><div class="lang-label">English</div><div class="lang-text" id="text-en"></div></div>
+      <div class="lang-block fr"><div class="lang-label">Français</div><div class="lang-text" id="text-fr"></div></div>
+    </div>
+    <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:8px;">Toca una palabra clave / Tap a keyword / Clique un mot-clé:</div>
+    <div class="word-row" id="wordRow"></div>
+    <div class="highlighted" id="wordInfo"></div>
+  </div>
+
+  <div class="quiz-area">
+    <div class="quiz-q" id="quizQ">Cargando pregunta...</div>
+    <div class="quiz-opts" id="quizOpts"></div>
+    <div class="quiz-feedback" id="quizFeedback"></div>
+  </div>
+
+  <div class="dots" id="dots"></div>
+</div>
+
+<script>
+const scenes = [
+  {
+    emoji: "✏️",
+    es: "Cuando era pequeño, hice un dibujo de una boa constrictor que se había tragado a un elefante. Los adultos dijeron que era un sombrero. Nunca me entendieron.",
+    en: "When I was little, I drew a boa constrictor that had swallowed an elephant. The grown-ups said it was a hat. They never understood me.",
+    fr: "Quand j'étais petit, j'ai dessiné un boa constrictor qui avait avalé un éléphant. Les adultes ont dit que c'était un chapeau. Ils ne m'ont jamais compris.",
+    words: [
+      {es:"dibujo", en:"drawing", fr:"dessin"},
+      {es:"sombrero", en:"hat", fr:"chapeau"},
+      {es:"adultos", en:"grown-ups", fr:"adultes"},
+      {es:"elefante", en:"elephant", fr:"éléphant"}
+    ],
+    quiz: {
+      q: "¿Qué vieron los adultos en el dibujo? / What did grown-ups see?",
+      opts: ["Un sombrero / A hat / Un chapeau","Un elefante / An elephant / Un éléphant","Una serpiente / A snake / Un serpent","Un dragón / A dragon / Un dragon"],
+      correct: 0,
+      feedback: "¡Correcto! / Correct! / Correct! — Los adultos solo vieron un sombrero. Los niños ven con el corazón. 💜"
+    }
+  },
+  {
+    emoji: "🐑",
+    es: "Un día, mi avión se averió en el Sahara. Al amanecer, una voz pequeña me despertó: «¡Dibújame un cordero!» Era el Principito.",
+    en: "One day, my plane broke down in the Sahara. At sunrise, a small voice woke me: 'Draw me a sheep!' It was the Little Prince.",
+    fr: "Un jour, mon avion est tombé en panne dans le Sahara. Au lever du soleil, une petite voix me réveilla : « Dessine-moi un mouton ! » C'était le Petit Prince.",
+    words: [
+      {es:"avión", en:"airplane", fr:"avion"},
+      {es:"amanecer", en:"sunrise", fr:"lever du soleil"},
+      {es:"cordero", en:"sheep", fr:"mouton"},
+      {es:"desierto", en:"desert", fr:"désert"}
+    ],
+    quiz: {
+      q: "¿Qué pidió el Principito? / What did the Little Prince ask for?",
+      opts: ["Un sombrero / A hat / Un chapeau","Un cordero / A sheep / Un mouton","Un avión / A plane / Un avion","Un libro / A book / Un livre"],
+      correct: 1,
+      feedback: "¡Muy bien! / Great! / Très bien! — «Dibújame un cordero» es la primera frase del Principito. 🐑"
+    }
+  },
+  {
+    emoji: "🌹",
+    es: "En su planeta, el Principito tenía una rosa única. La cuidaba cada día. Pero la flor era vanidosa y lo lastimó con sus palabras.",
+    en: "On his planet, the Little Prince had a unique rose. He cared for her every day. But the flower was vain and hurt him with her words.",
+    fr: "Sur sa planète, le Petit Prince avait une rose unique. Il en prenait soin chaque jour. Mais la fleur était vaniteuse et l'a blessé avec ses paroles.",
+    words: [
+      {es:"rosa", en:"rose", fr:"rose"},
+      {es:"planeta", en:"planet", fr:"planète"},
+      {es:"única", en:"unique", fr:"unique"},
+      {es:"vanidosa", en:"vain", fr:"vaniteuse"}
+    ],
+    quiz: {
+      q: "¿Por qué el Principito estaba triste con su rosa? / Why was he sad?",
+      opts: ["La rosa murió / The rose died / La rose est morte","La rosa era vanidosa / She was vain / Elle était vaniteuse","No había agua / No water / Pas d'eau","Había muchas rosas / Too many roses / Trop de roses"],
+      correct: 1,
+      feedback: "¡Exacto! / Exactly! / Exact! — Pero la amaba de todos modos. El amor es más fuerte que las palabras. 🌹"
+    }
+  },
+  {
+    emoji: "🦊",
+    es: "El zorro le enseñó la lección más importante: «Lo esencial es invisible a los ojos. Solo se ve bien con el corazón.»",
+    en: "The fox taught him the most important lesson: 'What is essential is invisible to the eye. One can only see clearly with the heart.'",
+    fr: "Le renard lui a appris la leçon la plus importante : « L'essentiel est invisible pour les yeux. On ne voit bien qu'avec le cœur. »",
+    words: [
+      {es:"zorro", en:"fox", fr:"renard"},
+      {es:"invisible", en:"invisible", fr:"invisible"},
+      {es:"corazón", en:"heart", fr:"cœur"},
+      {es:"esencial", en:"essential", fr:"essentiel"}
+    ],
+    quiz: {
+      q: "¿Cómo se ve lo esencial? / How do you see what's essential?",
+      opts: ["Con los ojos / With the eyes / Avec les yeux","Con un telescopio / With a telescope / Avec un télescope","Con el corazón / With the heart / Avec le cœur","Con las manos / With the hands / Avec les mains"],
+      correct: 2,
+      feedback: "¡Perfecto! / Perfect! / Parfait! — «On ne voit bien qu'avec le cœur» — la frase más famosa del libro. 🦊"
+    }
+  },
+  {
+    emoji: "⭐",
+    es: "El Principito regresó a su estrella. El aviador nunca lo olvidó. Cada noche miraba las estrellas y escuchaba su risa entre ellas.",
+    en: "The Little Prince returned to his star. The aviator never forgot him. Every night he looked at the stars and heard his laugh among them.",
+    fr: "Le Petit Prince est retourné sur son étoile. L'aviateur ne l'a jamais oublié. Chaque nuit il regardait les étoiles et entendait son rire parmi elles.",
+    words: [
+      {es:"estrella", en:"star", fr:"étoile"},
+      {es:"risa", en:"laugh", fr:"rire"},
+      {es:"olvidar", en:"to forget", fr:"oublier"},
+      {es:"aviador", en:"aviator", fr:"aviateur"}
+    ],
+    quiz: {
+      q: "¿Qué escuchaba el aviador entre las estrellas? / What did he hear?",
+      opts: ["Llanto / Crying / Des pleurs","Música / Music / De la musique","La risa del Principito / His laugh / Son rire","El viento / The wind / Le vent"],
+      correct: 2,
+      feedback: "¡Hermoso! / Beautiful! / Magnifique! — Las estrellas serán siempre sus campanitas de risa. ⭐"
+    }
+  }
+];
+
+let currentScene = 0;
+let currentMode = 'all';
+let activeWord = -1;
+
+function setMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  renderScene();
+}
+
+function renderScene() {
+  const s = scenes[currentScene];
+  document.getElementById('sceneEmoji').textContent = s.emoji;
+  document.getElementById('sceneLabel').textContent = `Escena ${currentScene+1} de ${scenes.length}`;
+
+  const tri = document.getElementById('triBlock');
+  if (currentMode === 'all') {
+    tri.style.gridTemplateColumns = 'repeat(3, minmax(0,1fr))';
+    document.querySelectorAll('.lang-block').forEach(b => b.style.display = '');
+  } else {
+    tri.style.gridTemplateColumns = '1fr';
+    ['es','en','fr'].forEach(l => {
+      document.querySelectorAll('.lang-block.'+l)[0].style.display = l === currentMode ? '' : 'none';
+    });
+  }
+
+  document.getElementById('text-es').textContent = s.es;
+  document.getElementById('text-en').textContent = s.en;
+  document.getElementById('text-fr').textContent = s.fr;
+
+  const wr = document.getElementById('wordRow');
+  wr.innerHTML = '';
+  s.words.forEach((w, i) => {
+    ['es','en','fr'].forEach(l => {
+      if (currentMode === 'all' || currentMode === l) {
+        const pill = document.createElement('button');
+        pill.className = `word-pill ${l}`;
+        pill.textContent = w[l];
+        pill.onclick = () => showWord(i, l, w);
+        wr.appendChild(pill);
+      }
+    });
+  });
+
+  document.getElementById('wordInfo').style.display = 'none';
+  renderQuiz();
+  renderDots();
+  document.getElementById('prevBtn').disabled = currentScene === 0;
+  document.getElementById('nextBtn').disabled = currentScene === scenes.length - 1;
+  activeWord = -1;
+}
+
+function showWord(i, lang, w) {
+  const info = document.getElementById('wordInfo');
+  info.style.display = 'block';
+  info.innerHTML = `<strong>🇪🇸 ${w.es}</strong> &nbsp;|&nbsp; <strong>🇬🇧 ${w.en}</strong> &nbsp;|&nbsp; <strong>🇫🇷 ${w.fr}</strong>`;
+}
+
+function renderQuiz() {
+  const q = scenes[currentScene].quiz;
+  document.getElementById('quizQ').textContent = q.q;
+  document.getElementById('quizFeedback').textContent = '';
+  const opts = document.getElementById('quizOpts');
+  opts.innerHTML = '';
+  q.opts.forEach((o, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt';
+    btn.textContent = o;
+    btn.onclick = () => checkAnswer(i, btn);
+    opts.appendChild(btn);
+  });
+}
+
+function checkAnswer(i, btn) {
+  const q = scenes[currentScene].quiz;
+  document.querySelectorAll('.quiz-opt').forEach(b => b.onclick = null);
+  if (i === q.correct) {
+    btn.classList.add('correct');
+    document.getElementById('quizFeedback').textContent = q.feedback;
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.quiz-opt')[q.correct].classList.add('correct');
+    document.getElementById('quizFeedback').textContent = '¡Casi! / Almost! / Presque! — Inténtalo otra vez en la siguiente escena.';
+  }
+}
+
+function renderDots() {
+  const d = document.getElementById('dots');
+  d.innerHTML = '';
+  scenes.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i === currentScene ? ' active' : '');
+    d.appendChild(dot);
+  });
+}
+
+function changeScene(dir) {
+  currentScene = Math.max(0, Math.min(scenes.length-1, currentScene+dir));
+  renderScene();
+}
+
+renderScene();
+</script>
